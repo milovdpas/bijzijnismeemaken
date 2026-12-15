@@ -16,6 +16,11 @@ export function isStandalone(
     return matches('(display-mode: standalone)') || navigatorStandalone === true;
 }
 
+/** The viewport meta content with the page allowed under the system bars; see `ViewportFit`. */
+export function withViewportCover(content: string): string {
+    return content.includes('viewport-fit=') ? content : `${content}, viewport-fit=cover`;
+}
+
 /** The three ways to get the app onto a home screen; the UI picks the words by this. */
 export type InstallMethod = 'prompt' | 'ios' | 'menu';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { installMethod, isIos, isStandalone } from './pwa';
+import { installMethod, isIos, isStandalone, withViewportCover } from './pwa';
 
 describe('pwa', () => {
     it('recognises iOS by its devices', () => {
@@ -13,6 +13,12 @@ describe('pwa', () => {
         expect(isStandalone((q) => q === '(display-mode: standalone)', undefined)).toBe(true);
         expect(isStandalone(() => false, true)).toBe(true);
         expect(isStandalone(() => false, false)).toBe(false);
+    });
+
+    it('adds the viewport cover once and keeps what was there', () => {
+        const covered = 'width=device-width, initial-scale=1, viewport-fit=cover';
+        expect(withViewportCover('width=device-width, initial-scale=1')).toBe(covered);
+        expect(withViewportCover(covered)).toBe(covered);
     });
 
     it('prefers the real prompt, then the iOS steps, then the browser menu', () => {

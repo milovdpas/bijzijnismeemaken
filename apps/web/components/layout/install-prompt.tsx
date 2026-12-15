@@ -29,7 +29,7 @@ export function InstallPrompt() {
         <div
             role="dialog"
             aria-label={t('install.title')}
-            className="fixed inset-x-4 bottom-[calc(var(--h-bottomnav)_+_1rem)] z-40 rounded-2xl border bg-card p-4 shadow-lg md:right-6 md:bottom-6 md:left-auto md:w-96"
+            className="fixed inset-x-4 bottom-[calc(var(--h-bottomnav)_+_1rem)] z-40 rounded-2xl border bg-card p-4 shadow-lg md:right-6 md:bottom-[calc(var(--h-bottomnav)_+_1.5rem)] md:left-auto md:w-96"
         >
             <div className="flex items-start gap-3">
                 <AppLogo size="sm" />

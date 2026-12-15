@@ -131,8 +131,16 @@
  *   top-(--h-topbar)   z-(--z-toast)
  */
 :root {
-    --h-topbar: 3.5rem; /* 56px: the top bar on every width */
-    --h-bottomnav: 4.5rem; /* 72px: clearance reserved for the mobile nav */
+    /* What the phone's own bars cover: the status bar above, the navigation
+       bar or home indicator below. Zero unless the page is drawn under them,
+       see components/layout/viewport-fit.tsx. */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    /* 56px: the top bar on every width, plus the status bar it reaches under. */
+    --h-topbar: calc(3.5rem + var(--safe-top));
+    /* 72px: clearance reserved for the mobile nav, plus what is below it. */
+    --h-bottomnav: calc(4.5rem + var(--safe-bottom));
 
     /* Stacking order, low to high. */
     --z-sticky: 20;
@@ -141,10 +149,10 @@
     --z-toast: 100; /* must beat the dialog/sheet overlay at 50 */
 }
 
-/* On md+ the bottom nav does not exist, so nothing needs to clear it. */
+/* On md+ the bottom nav does not exist, so only the phone's own bar is left to clear. */
 @media (width >= 48rem) {
     :root {
-        --h-bottomnav: 0rem;
+        --h-bottomnav: var(--safe-bottom);
     }
 }
 
@@ -154,13 +162,22 @@
  * sets the two variables; the fallbacks here are the usual defaults, so
  * nothing changes until a keyboard actually opens. A dialog taller than that
  * (a picked photo on a phone) scrolls inside itself, so its buttons stay
- * reachable, without scrolling the page behind it.
+ * reachable, without scrolling the page behind it. It is centred, so staying
+ * clear of the larger of the phone's two bars keeps it clear of both.
  */
 [data-slot='dialog-content'] {
     top: calc(var(--vv-top, 0px) + var(--vv-h, 100dvh) / 2);
-    max-height: calc(var(--vv-h, 100dvh) * 0.9);
+    max-height: min(
+        var(--vv-h, 100dvh) * 0.9,
+        var(--vv-h, 100dvh) - 2 * max(var(--safe-top), var(--safe-bottom)) - 1rem
+    );
     overflow-y: auto;
     overscroll-behavior: contain;
+}
+
+/* A bottom sheet reaches the screen's edge; its last button should not. */
+[data-slot='sheet-content'][data-side='bottom'] {
+    padding-bottom: var(--safe-bottom);
 }
 
 @layer base {
@@ -174,6 +191,8 @@
            make the whole page scroll sideways or zoom out. Only words that
            would overflow are broken. */
         overflow-wrap: break-word;
+        /* An iPhone on its side has the notch beside the page. */
+        padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
     }
     html {
         @apply font-sans;

@@ -38,6 +38,7 @@ Adding a style: one `PALETTES` entry (id, label key, two swatches) plus one CSS 
 ## Shell
 
 - `components/layout/app-shell.tsx`: one sticky top bar on every width (logo tile + name, section links from `md`, theme toggle). On phones the sections move to a fixed bottom bar (`--h-bottomnav` keeps content clear of it; the active section is a filled ink pill).
+- The phone's own bars: `--safe-top` and `--safe-bottom` in `globals.css`. `--h-topbar` and `--h-bottomnav` already include them, so anything positioned with those two is clear; anything else that touches the top or bottom edge of the screen pads itself with `--safe-top` / `--safe-bottom`.
 - Sections come from `lib/navigation.ts` (`NAV_ITEMS`); group-level tabs are rendered inside the group page, not in the shell.
 - The logo (`components/layout/app-logo.tsx`) and `app/icon.svg` are the same drawing: two friends on a yellow tile.
 

@@ -10,7 +10,7 @@ import { APP_NAME } from '@/lib/site';
  */
 export default function LegalLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     return (
-        <div className="min-h-dvh">
+        <div className="min-h-dvh pt-(--safe-top) pb-(--safe-bottom)">
             <header className="border-b">
                 <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4">
                     <Link href="/" className="flex items-center gap-2.5">

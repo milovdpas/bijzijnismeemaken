@@ -155,6 +155,7 @@ interface CalendarProvider {
 
 ## 2.10 PWA
 - `app/manifest.ts` (frozen `id: '/'`, `start_url: '/groups'`, standalone, PNG icons 192/512/maskable), `appleWebApp` metadata, `viewport.themeColor`.
+- Safe areas: recent Android draws an installed app behind the status and navigation bars. `components/layout/viewport-fit.tsx` adds `viewport-fit=cover` to the viewport tag so the phone reports how big those bars are, only when the app runs installed (in a browser tab it has been seen to break Chrome's install dialog), and again after every navigation, because Next replaces the tag.
 - `public/sw.js` hand-written: network-first for navigations with a static `/offline` page as the fallback (cached at install; a cached `/groups` shell would only show an app that cannot load anything), cache-first for `/_next/static` and `/icons`, never touches the `api.` origin. Registered in production after `load`.
 - `useInstallApp()` + `InstallAppCard` in settings + one-time prompt, both using shared `InstallInstructions` (fix the duplication noted in marathon_schema).
 - `push` shows `{ title, body, url, tag }` with the app icon; `notificationclick` focuses an open window on `url` or opens one. On `localhost` the worker skips every cache, so a dev build can register it for push without serving stale bundles; `hooks/use-push.ts` registers it on demand there.

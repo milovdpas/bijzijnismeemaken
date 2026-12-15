@@ -37,7 +37,7 @@ const POINTS = [
  */
 export default function HomePage() {
     return (
-        <div className="min-h-dvh">
+        <div className="min-h-dvh pt-(--safe-top) pb-(--safe-bottom)">
             <main className="mx-auto max-w-3xl px-4 py-12">
                 <div className="flex flex-col items-center gap-4 text-center">
                     <AppLogo size="lg" />

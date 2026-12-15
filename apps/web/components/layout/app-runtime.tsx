@@ -6,6 +6,10 @@ import { OfflineBanner } from '@/components/layout/offline-banner';
 import { QueryProvider } from '@/components/layout/query-provider';
 import { Toaster } from '@/components/ui/sonner';
 
+/** Sonner's own distances from the top, below the phone's status bar. */
+const TOAST_OFFSET = { top: 'calc(var(--safe-top) + 24px)' };
+const TOAST_OFFSET_MOBILE = { top: 'calc(var(--safe-top) + 16px)' };
+
 /**
  * The providers the signed-in app needs, mounted once by `app/(app)/layout.tsx`.
  *
@@ -21,7 +25,7 @@ export function AppRuntime({ children }: { children: React.ReactNode }) {
                 {children}
                 <OfflineBanner />
                 <InstallPrompt />
-                <Toaster />
+                <Toaster offset={TOAST_OFFSET} mobileOffset={TOAST_OFFSET_MOBILE} />
             </I18nProvider>
         </QueryProvider>
     );

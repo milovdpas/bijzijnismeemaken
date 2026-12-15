@@ -4,6 +4,7 @@ import './globals.css';
 import { PaletteApplier } from '@/components/layout/palette-applier';
 import { ServiceWorker } from '@/components/layout/service-worker';
 import { ThemeProvider } from '@/components/layout/theme-provider';
+import { ViewportFit } from '@/components/layout/viewport-fit';
 import { APP_NAME, APP_TAGLINE, APP_URL } from '@/lib/site';
 
 /**
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 >
                     <PaletteApplier />
                     <ServiceWorker />
+                    <ViewportFit />
                     {children}
                 </ThemeProvider>
             </body>

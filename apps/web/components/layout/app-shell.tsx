@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
  * One top bar on every width: logo, name and (from md up) the section links.
  * On phones the sections move to a bottom bar within thumb reach, and the main
  * column reserves `--h-bottomnav` so the last card is never hidden behind it.
+ * Both bars reach under the phone's own bars and pad their content clear of them.
  * On desktop the active section is a filled ink pill. On phones the icon itself
  * changes state instead (yellow fill, ink stroke, bold label): a pill around
  * every icon made the bar heavy, and a filled icon is the convention there.
@@ -25,7 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     return (
         <div className="flex min-h-dvh flex-col">
-            <header className="sticky top-0 z-(--z-topbar) h-(--h-topbar) border-b bg-background/85 backdrop-blur">
+            <header className="sticky top-0 z-(--z-topbar) h-(--h-topbar) border-b pt-(--safe-top) bg-background/85 backdrop-blur">
                 <div className="mx-auto flex h-full w-full max-w-5xl items-center gap-3 px-4 md:px-6">
                     <Link href="/groups" className="flex items-center gap-2.5">
                         <AppLogo size="sm" />
@@ -63,7 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {children}
             </main>
 
-            <nav className="fixed inset-x-0 bottom-0 z-(--z-nav) border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+            <nav className="fixed inset-x-0 bottom-0 z-(--z-nav) border-t bg-background/90 pb-(--safe-bottom) backdrop-blur md:hidden">
                 <div className="flex h-16">
                     {NAV_ITEMS.map(({ href, labelKey, icon, activeIcon }) => {
                         const active = isActiveNav(pathname, href);
