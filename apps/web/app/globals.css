@@ -149,6 +149,18 @@
     --z-toast: 100; /* must beat the dialog/sheet overlay at 50 */
 }
 
+/*
+ * A page under the phone's bars on a phone that reports them as zero (Samsung):
+ * typical sizes instead, a status bar of 36px and the three-button bar of 48px.
+ * As soon as either bar is reported the subtraction goes far below zero and
+ * `max()` picks the reported size.
+ */
+:root[data-under-bars] {
+    --bars-reported: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+    --safe-top: max(env(safe-area-inset-top, 0px), 36px - 100 * var(--bars-reported));
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), 48px - 100 * var(--bars-reported));
+}
+
 /* On md+ the bottom nav does not exist, so only the phone's own bar is left to clear. */
 @media (width >= 48rem) {
     :root {

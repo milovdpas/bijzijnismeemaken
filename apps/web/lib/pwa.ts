@@ -21,6 +21,20 @@ export function withViewportCover(content: string): string {
     return content.includes('viewport-fit=') ? content : `${content}, viewport-fit=cover`;
 }
 
+/**
+ * Whether an Android phone draws the page under its own bars: the page is then
+ * as tall as the screen, where it is otherwise at least a status bar (24px or
+ * more) shorter. Asked of the sizes and not of the browser, because the phones
+ * this is for say nothing about their bars; see `ViewportFit`.
+ */
+export function isUnderSystemBars(
+    userAgent: string,
+    pageHeight: number,
+    screenHeight: number,
+): boolean {
+    return /Android/i.test(userAgent) && screenHeight - pageHeight < 16;
+}
+
 /** The three ways to get the app onto a home screen; the UI picks the words by this. */
 export type InstallMethod = 'prompt' | 'ios' | 'menu';
 
