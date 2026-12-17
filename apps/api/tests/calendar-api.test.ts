@@ -27,6 +27,7 @@ import type { ProviderEvent } from '../src/app/infrastructure/modules/calendar/C
 import { env } from '../src/config/app';
 import { sessionFor } from './support/auth';
 import { api, asUser, asWorker, data, error } from './support/client';
+import { runOn } from './support/clock';
 import {
     seedActivity,
     seedGroup,
@@ -41,6 +42,9 @@ function install(): FixtureCalendarProvider {
     vi.spyOn(CalendarProviderFactory, 'for').mockReturnValue(fixture);
     return fixture;
 }
+
+// Before every event below: the sync only asks for events from today on.
+runOn('2026-11-01');
 
 afterEach(() => {
     vi.restoreAllMocks();

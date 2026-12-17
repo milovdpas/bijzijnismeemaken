@@ -11,9 +11,13 @@ import { FixtureCalendarProvider } from '../src/app/infrastructure/modules/calen
 import { GOOGLE_CALENDAR_SCOPES } from '../src/app/infrastructure/modules/calendar/GoogleCalendarProvider';
 import { sessionFor } from './support/auth';
 import { asUser, data } from './support/client';
+import { runOn } from './support/clock';
 import { seedActivity, seedGroup, seedMember, seedUser } from './support/factories';
 
 const WRITE_SCOPE = GOOGLE_CALENDAR_SCOPES.write;
+
+// Before every plan below: switching auto-add on only picks up plans from today on.
+runOn('2026-11-01');
 
 afterEach(() => {
     vi.restoreAllMocks();

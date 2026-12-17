@@ -59,6 +59,7 @@ Carried over from `C:\Users\milov\PersonalProjects\dynamic_alarm\apps\api` (its 
 - vitest plus supertest against a real MySQL database whose name ends in `_test` (`tests/support/database.ts` refuses anything else). `globalSetup` runs the Knex migrations once; `setup.ts` connects in `beforeAll`, truncates every table and resets rate limits in `beforeEach`, and disconnects in `afterAll`. `fileParallelism: false`.
 - `tests/support/client.ts`: `api = supertest(createApp())`, `asUser(token).get/post/patch/put/delete`, `data<T>(res)` (throws on 4xx/5xx), `error(res)`. `tests/support/factories.ts`: `seedUser()` returning `{ user, accessToken }`, `seedGroup()`, `seedMember()`, `seedActivity()`, `seedLeaderboard()`, all written through entities with `DeepPartial` overrides.
 - External providers (Google OAuth, Google Calendar, Brevo) are never called. Tests spy on the factory (`vi.spyOn(CalendarProviderFactory, 'for').mockReturnValue(fixtureProvider)`) or inject `ConsoleMailer`.
+- A test of code that looks from today on, with written-out dates, calls `runOn('2026-11-01')` (`tests/support/clock.ts`) at the top of its file. Without it the test fails once those dates have passed, as CI did from 2026-12-07.
 - Every backend task ships with integration tests for its endpoints, including the permission denials (404 for non-members, 403 for members without rights).
 
 ## Style
