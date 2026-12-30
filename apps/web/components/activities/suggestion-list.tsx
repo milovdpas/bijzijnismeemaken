@@ -70,7 +70,12 @@ export function SuggestionList({
                     )}
                 >
                     <Sparkles className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 truncate capitalize">
+                    {/*
+                     * Without the containment the untruncated text sets the row's
+                     * narrowest width, and the dialog's grid keeps that width: on a
+                     * phone the whole dialog then ran 16px past its own edge.
+                     */}
+                    <span className="min-w-0 flex-1 truncate capitalize [contain:inline-size]">
                         {describeOccurrence(
                             item.date,
                             item.daypart,
