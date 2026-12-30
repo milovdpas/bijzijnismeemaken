@@ -138,15 +138,16 @@ describe('ActivityService.listForGroup', () => {
 
         const rows = await ActivityService.listForGroup(group, member, { sort: 'next' });
 
-        expect(rows.map((row) => row.title)).toEqual(['Planned', 'Done', 'Idea']);
+        // Finished ones go last, even with a dated occurrence that would sort it higher.
+        expect(rows.map((row) => row.title)).toEqual(['Planned', 'Idea', 'Done']);
         const [first, second, third] = rows;
         expect(first?.label).toBe(ActivityLabel.PLANNED);
         expect(first?.nextOccurrence?.date).toBe('2026-11-05');
         expect(first?.nextOccurrence?.participants.map((p) => p.id)).toEqual([member.id]);
-        expect(second?.label).toBe(ActivityLabel.DONE);
-        expect(third?.label).toBe(ActivityLabel.IDEA);
-        expect(third?.interestCount).toBe(2);
-        expect(third?.iAmIn).toBe(true);
+        expect(second?.label).toBe(ActivityLabel.IDEA);
+        expect(second?.interestCount).toBe(2);
+        expect(second?.iAmIn).toBe(true);
+        expect(third?.label).toBe(ActivityLabel.DONE);
         expect(first?.iAmIn).toBe(false);
     });
 
