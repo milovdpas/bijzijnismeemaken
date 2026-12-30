@@ -47,16 +47,36 @@ export function ViewportFit() {
     }, []);
 
     useEffect(() => {
-        // Only ever switched on: a keyboard or a split screen makes the page
-        // shorter, but the bars are still there.
-        const mark = () => {
-            if (isUnderSystemBars(navigator.userAgent, window.innerHeight, window.screen.height)) {
-                document.documentElement.dataset.underBars = '';
+        // Asked again once every resize has settled, both ways. While the app
+        // starts, Android can lay the page out at full screen height for a
+        // moment before its bars are applied: a mark that was never cleared
+        // padded a page sitting between the bars (Samsung, 2026-12-29). An
+        // open keyboard can shorten the page too, so nothing changes while
+        // someone types.
+        let timer: number | undefined;
+        const evaluate = () => {
+            const focused = document.activeElement;
+            if (
+                focused instanceof HTMLElement &&
+                focused.matches('input, textarea, select, [contenteditable="true"]')
+            ) {
+                return;
             }
+            document.documentElement.toggleAttribute(
+                'data-under-bars',
+                isUnderSystemBars(navigator.userAgent, window.innerHeight, window.screen.height),
+            );
         };
-        mark();
-        window.addEventListener('resize', mark);
-        return () => window.removeEventListener('resize', mark);
+        const settle = () => {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(evaluate, 300);
+        };
+        evaluate();
+        window.addEventListener('resize', settle);
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('resize', settle);
+        };
     }, []);
 
     return null;
