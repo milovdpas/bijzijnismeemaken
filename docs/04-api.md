@@ -58,7 +58,7 @@ Permission shorthand: **M** = group member, **A** = admin or owner, **O** = owne
 ## Activities & occurrences
 | Method | Path | Purpose | Perm |
 |---|---|---|---|
-| GET | `/groups/:groupId/activities?label=&recurring=&weekday=&includeInactive=` | List with derived label, next occurrence, interest count, `iAmIn` | M (inactive only A) |
+| GET | `/groups/:groupId/activities?label=&recurring=&weekday=&includeInactive=&sort=` | List with derived label, next occurrence, interest count, `iAmIn`. `sort=newest` (default) or `next` (soonest planned first); finished activities come last in both | M (inactive only A) |
 | POST | `/groups/:groupId/activities` | Create | M |
 | GET | `/groups/:groupId/activities/:activityId` | Detail incl. interests (users), occurrences | M |
 | PATCH | `/groups/:groupId/activities/:activityId` | Edit | C, A |

@@ -24,7 +24,7 @@ export interface ActivityFilters {
     weekday?: Weekday;
     /** Admins only; the controller decides. Inactive = the creator left. */
     includeInactive?: boolean;
-    /** `next`: soonest planned first, ideas after; `newest`: by creation. */
+    /** `next`: soonest planned first, ideas after; `newest`: by creation. Finished ones last in both. */
     sort?: 'next' | 'newest';
 }
 
@@ -163,7 +163,13 @@ export class ActivityService {
         const rows = activities
             .map((activity) => ActivityPresenter.listing(activity, viewer.id))
             .filter((row) => filters.label === undefined || row.label === filters.label);
-        return filters.sort === 'next' ? rows.sort(byNextOccurrence) : rows;
+        const ordered = filters.sort === 'next' ? rows.sort(byNextOccurrence) : rows;
+        // Finished ones last in either order: the list is about what is still to
+        // come. The sort is stable, so each part keeps the order chosen above.
+        return ordered.sort(
+            (a, b) =>
+                Number(a.label === ActivityLabel.DONE) - Number(b.label === ActivityLabel.DONE),
+        );
     }
 
     static detail(activity: Activity, viewer: User): ActivityDetailDto {

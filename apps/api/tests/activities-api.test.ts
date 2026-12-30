@@ -7,6 +7,7 @@ import {
     ERROR_CODES,
     GroupRole,
     NotificationType,
+    OccurrenceStatus,
     Weekday,
 } from '@bzim/types';
 import type { ActivityDetailDto, ActivityListingDto } from '@bzim/types';
@@ -167,12 +168,21 @@ describe('GET /groups/:groupId/activities', () => {
         await seedOccurrence(planned, owner);
         await seedActivity(group, owner, { title: 'Idea' });
         await seedActivity(group, owner, { title: 'Gone', isActive: false });
+        // The newest of all, and finished: last in either order all the same.
+        const done = await seedActivity(group, owner, { title: 'Done' });
+        await seedOccurrence(done, owner, { status: OccurrenceStatus.DONE });
 
         const all = data<ActivityListingDto[]>(
             await asMember.get(`${API_ENDPOINTS.ACTIVITIES.LIST(group.id)}?sort=next`),
         );
-        expect(all.map((a) => a.title)).toEqual(['Planned', 'Idea']);
+        expect(all.map((a) => a.title)).toEqual(['Planned', 'Idea', 'Done']);
         expect(all[0]?.nextOccurrence?.date).toBe('2026-11-01');
+        expect(all[2]?.label).toBe(ActivityLabel.DONE);
+
+        const newest = data<ActivityListingDto[]>(
+            await asMember.get(`${API_ENDPOINTS.ACTIVITIES.LIST(group.id)}?sort=newest`),
+        );
+        expect(newest.map((a) => a.title)).toEqual(['Idea', 'Planned', 'Done']);
 
         const onlyPlanned = data<ActivityListingDto[]>(
             await asMember.get(`${API_ENDPOINTS.ACTIVITIES.LIST(group.id)}?label=planned`),
