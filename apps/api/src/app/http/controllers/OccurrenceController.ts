@@ -33,13 +33,14 @@ import {
  */
 export default class OccurrenceController {
     plan: Handler<BodyOf<typeof planOccurrenceSchema>> = async (req, res) => {
-        const { date, daypart, startTime, notes, participantIds } = req.body;
+        const { date, daypart, startTime, notes, participantIds, status } = req.body;
         const result = await OccurrenceService.plan(req.group, req.activity, req.user, {
             date,
             daypart,
             startTime,
             notes,
             participantIds,
+            status,
         });
         if (!result.ok) {
             switch (result.problem) {
@@ -48,8 +49,18 @@ export default class OccurrenceController {
                         problem: result.problem,
                     });
                     return;
+                case 'DONE_IN_FUTURE':
+                    sendValidationFailed(res, 'A done activity cannot be dated after today', {
+                        problem: result.problem,
+                    });
+                    return;
                 case 'ALREADY_OPEN':
                     sendConflict(res, 'This activity is already planned', undefined, {
+                        problem: result.problem,
+                    });
+                    return;
+                case 'ALREADY_DONE':
+                    sendConflict(res, 'This activity is already done', undefined, {
                         problem: result.problem,
                     });
                     return;

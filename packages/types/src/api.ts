@@ -364,6 +364,12 @@ export interface OccurrenceInput {
     startTime?: LocalTimeString | null;
     notes?: string | null;
     participantIds: Uuid[];
+    /**
+     * `done` records an activity that already happened without being planned
+     * here: saved as done at once, dated today or earlier, nobody told.
+     * Leave it out to plan.
+     */
+    status?: OccurrenceStatus.PLANNED | OccurrenceStatus.DONE;
 }
 
 /** `PATCH …/occurrences/:id`. Re-date, change who counts, or move the status. */

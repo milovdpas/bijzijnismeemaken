@@ -46,7 +46,9 @@ function planErrorKey(error: unknown): string {
  * When it happens: every occurrence newest first, with who counts for it.
  * Managers (creator, admins) plan new ones and re-date, finish, cancel or
  * remove existing ones; a planned one whose day has passed is flagged as
- * waiting for a verdict, because nothing closes it on its own.
+ * waiting for a verdict, because nothing closes it on its own. They can also
+ * mark it done without a plan, for when it happened without a date picked
+ * here: a one-off only while it has no planned or done occurrence yet.
  */
 export function OccurrencesSection({
     groupId,
@@ -62,6 +64,7 @@ export function OccurrencesSection({
     const update = useUpdateOccurrence(groupId, activity.id);
     const remove = useDeleteOccurrence(groupId, activity.id);
     const [planning, setPlanning] = useState(false);
+    const [recording, setRecording] = useState(false);
     const [editing, setEditing] = useState<OccurrenceDto | null>(null);
     const [removing, setRemoving] = useState<OccurrenceDto | null>(null);
     const today = todayIso();
@@ -77,6 +80,15 @@ export function OccurrencesSection({
 
     const submitPlan = (input: OccurrenceInput) =>
         plan.mutate(input, { onSuccess: () => setPlanning(false) });
+    const submitRecord = (input: OccurrenceInput) =>
+        plan.mutate(input, { onSuccess: () => setRecording(false) });
+    const canRecord =
+        activity.isRecurring ||
+        !activity.occurrences.some(
+            (occurrence) =>
+                occurrence.status === OccurrenceStatus.PLANNED ||
+                occurrence.status === OccurrenceStatus.DONE,
+        );
     const submitEdit = (input: OccurrenceInput) => {
         if (editing === null) return;
         update.mutate(
@@ -92,10 +104,18 @@ export function OccurrencesSection({
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-base">{t('activityDetail.occurrencesTitle')}</h2>
                 {canManage && (
-                    <Button size="sm" onClick={() => setPlanning(true)}>
-                        <CalendarPlus />
-                        {t('activityDetail.plan')}
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        {canRecord && (
+                            <Button size="sm" variant="outline" onClick={() => setRecording(true)}>
+                                <Check />
+                                {t('activityDetail.recordDone')}
+                            </Button>
+                        )}
+                        <Button size="sm" onClick={() => setPlanning(true)}>
+                            <CalendarPlus />
+                            {t('activityDetail.plan')}
+                        </Button>
+                    </div>
                 )}
             </div>
 
@@ -232,6 +252,24 @@ export function OccurrencesSection({
                     pending={plan.isPending}
                     error={plan.isError ? t(planErrorKey(plan.error)) : null}
                     onSubmit={submitPlan}
+                />
+            )}
+            {recording && (
+                <PlanOccurrenceDialog
+                    groupId={groupId}
+                    activity={activity}
+                    existing={null}
+                    mode="done"
+                    open
+                    onOpenChange={(open) => {
+                        if (!open) {
+                            setRecording(false);
+                            plan.reset();
+                        }
+                    }}
+                    pending={plan.isPending}
+                    error={plan.isError ? t(planErrorKey(plan.error)) : null}
+                    onSubmit={submitRecord}
                 />
             )}
             {editing !== null && (

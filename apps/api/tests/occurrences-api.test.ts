@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { API_ENDPOINTS, Daypart, GroupRole, Locale, OccurrenceStatus } from '@bzim/types';
-import type { GroupOccurrenceDto, OccurrenceDto } from '@bzim/types';
+import { DateTime } from 'luxon';
+import {
+    API_ENDPOINTS,
+    ActivityLabel,
+    Daypart,
+    GroupRole,
+    Locale,
+    OccurrenceStatus,
+    TIME_ZONE,
+} from '@bzim/types';
+import type { ActivityDetailDto, GroupOccurrenceDto, OccurrenceDto } from '@bzim/types';
 
 import ActivityInterest from '../src/app/domain/models/ActivityInterest.entity';
 import ActivityOccurrence from '../src/app/domain/models/ActivityOccurrence.entity';
@@ -127,6 +136,61 @@ describe('POST …/occurrences', () => {
         expect(again.status).toBe(409);
         expect(error(again).details).toEqual({ problem: 'ALREADY_OPEN' });
         expect(await ActivityOccurrence.count()).toBe(1);
+    });
+
+    it('records an activity done without a plan: done at once, once for a one-off, nobody told', async () => {
+        const sent = outbox();
+        const { group, anna, bob, activity, asAnna, plan } = await setup();
+
+        const recorded = await asAnna.post(plan, {
+            date: '2026-11-20',
+            status: OccurrenceStatus.DONE,
+            participantIds: [anna.id, bob.id],
+        });
+        expect(recorded.status).toBe(201);
+        const occurrence = data<OccurrenceDto>(recorded);
+        expect(occurrence.status).toBe(OccurrenceStatus.DONE);
+        expect(occurrence.participants.map((p) => p.id).sort()).toEqual([anna.id, bob.id].sort());
+        // It already happened: no email, and nobody is stamped as told.
+        expect(sent).toHaveLength(0);
+        const rows = await OccurrenceParticipant.findBy({ occurrenceId: occurrence.id });
+        expect(rows.every((row) => row.notifiedAt === null)).toBe(true);
+        const detail = data<ActivityDetailDto>(
+            await asAnna.get(API_ENDPOINTS.ACTIVITIES.DETAIL(group.id, activity.id)),
+        );
+        expect(detail.label).toBe(ActivityLabel.DONE);
+
+        const twice = await asAnna.post(plan, {
+            date: '2026-11-21',
+            status: OccurrenceStatus.DONE,
+            participantIds: [],
+        });
+        expect(twice.status).toBe(409);
+        expect(error(twice).details).toEqual({ problem: 'ALREADY_DONE' });
+
+        // Relative to today, so this stays in the future whenever the suite runs.
+        const nextWeek = DateTime.now().setZone(TIME_ZONE).plus({ days: 7 }).toISODate();
+        const ahead = await asAnna.post(plan, {
+            date: nextWeek,
+            status: OccurrenceStatus.DONE,
+            participantIds: [],
+        });
+        expect(ahead.status).toBe(422);
+        expect(error(ahead).details).toEqual({ problem: 'DONE_IN_FUTURE' });
+
+        // A recurring one can be recorded as often as it happened.
+        activity.isRecurring = true;
+        await activity.save();
+        expect(
+            (
+                await asAnna.post(plan, {
+                    date: '2026-11-27',
+                    status: OccurrenceStatus.DONE,
+                    participantIds: [anna.id],
+                })
+            ).status,
+        ).toBe(201);
+        expect(await ActivityOccurrence.countBy({ status: OccurrenceStatus.DONE })).toBe(2);
     });
 });
 

@@ -14,6 +14,7 @@ import GroupMember from '../models/GroupMember.entity';
 import OccurrenceParticipant from '../models/OccurrenceParticipant.entity';
 import type User from '../models/User.entity';
 import { calendarSpan } from '../utils/CalendarLinks';
+import { today } from '../utils/Dates';
 import type { CalendarEvent } from '../utils/CalendarLinks';
 import { signOccurrenceToken } from '../../infrastructure/utils/SignedLink';
 import { CalendarWriteService } from './CalendarWriteService';
@@ -28,6 +29,16 @@ export type OccurrenceProblem =
 export type OccurrenceResult =
     { ok: true; occurrence: ActivityOccurrence } | { ok: false; problem: OccurrenceProblem };
 
+export type PlanProblem =
+    | OccurrenceProblem
+    /** Recorded as done, but dated after today. */
+    | 'DONE_IN_FUTURE'
+    /** A one-off activity that is done already. */
+    | 'ALREADY_DONE';
+
+export type PlanResult =
+    { ok: true; occurrence: ActivityOccurrence } | { ok: false; problem: PlanProblem };
+
 const RELATIONS: FindOptionsRelations<ActivityOccurrence> = {
     plannedBy: true,
     participants: { user: true },
@@ -41,12 +52,21 @@ const RELATIONS: FindOptionsRelations<ActivityOccurrence> = {
  * changes nothing for somebody sends them nothing.
  */
 export class OccurrenceService {
+    /**
+     * Plans, or with `status: done` records an activity that happened without
+     * being planned here. A recorded one is done at once and stays quiet: no
+     * email, push or calendar event, since there is nothing left to come to.
+     */
     static async plan(
         group: Group,
         activity: Activity,
         planner: User,
         input: OccurrenceInput,
-    ): Promise<OccurrenceResult> {
+    ): Promise<PlanResult> {
+        const done = input.status === OccurrenceStatus.DONE;
+        if (done && input.date > today()) {
+            return { ok: false, problem: 'DONE_IN_FUTURE' };
+        }
         if (
             !activity.isRecurring &&
             (await ActivityOccurrence.existsBy({
@@ -55,6 +75,16 @@ export class OccurrenceService {
             }))
         ) {
             return { ok: false, problem: 'ALREADY_OPEN' };
+        }
+        if (
+            done &&
+            !activity.isRecurring &&
+            (await ActivityOccurrence.existsBy({
+                activityId: activity.id,
+                status: OccurrenceStatus.DONE,
+            }))
+        ) {
+            return { ok: false, problem: 'ALREADY_DONE' };
         }
         if (!(await OccurrenceService.allMembers(group, input.participantIds))) {
             return { ok: false, problem: 'PARTICIPANT_NOT_MEMBER' };
@@ -67,7 +97,7 @@ export class OccurrenceService {
                     date: input.date,
                     daypart: input.daypart ?? null,
                     startTime: input.startTime ?? null,
-                    status: OccurrenceStatus.PLANNED,
+                    status: done ? OccurrenceStatus.DONE : OccurrenceStatus.PLANNED,
                     plannedById: planner.id,
                     notes: input.notes ?? null,
                 }),
@@ -82,6 +112,9 @@ export class OccurrenceService {
 
         await OccurrenceService.markIn(activity, input.participantIds, planner);
         const occurrence = await OccurrenceService.reload(created.id);
+        if (done) {
+            return { ok: true, occurrence };
+        }
         await OccurrenceService.tellNewParticipants(group, activity, occurrence, planner);
         await CalendarWriteService.sync(group, activity, occurrence);
         return { ok: true, occurrence: await OccurrenceService.reload(created.id) };

@@ -317,6 +317,7 @@ export const nl: Dict = {
         noParticipants: 'Niemand gekozen.',
         redate: 'Wijzigen',
         markDone: 'Gedaan',
+        recordDone: 'Markeer als gedaan',
         cancelOccurrence: 'Afzeggen',
         reopen: 'Heropenen',
         removeOccurrence: 'Weghalen',
@@ -345,10 +346,19 @@ export const nl: Dict = {
         isIn: 'Doet mee',
         notes: 'Notitie',
         submit: 'Plannen',
+        doneTitle: '{{title}} als gedaan markeren',
+        doneDescription:
+            'Voor als jullie het al gedaan hebben zonder hier een datum te prikken. Niemand krijgt een mail.',
+        doneDate: 'Wanneer hebben jullie het gedaan?',
+        doneParticipants: 'Wie deed mee',
+        doneParticipantsHelp: 'Iedereen uit de groep. Wie je kiest, doet mee.',
+        doneSubmit: 'Markeer als gedaan',
         problems: {
             PARTICIPANT_NOT_MEMBER:
                 'Iemand die je koos zit niet meer in de groep. Ververs en probeer opnieuw.',
             ALREADY_OPEN: 'Deze activiteit is al gepland. Wijzig die datum.',
+            DONE_IN_FUTURE: 'Kies vandaag of een eerdere dag: het moet al gebeurd zijn.',
+            ALREADY_DONE: 'Deze activiteit is al gedaan.',
         },
     },
     availability: {

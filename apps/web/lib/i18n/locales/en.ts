@@ -320,6 +320,7 @@ export const en = {
         noParticipants: 'No participants picked.',
         redate: 'Change',
         markDone: 'Done',
+        recordDone: 'Mark as done',
         cancelOccurrence: 'Cancel',
         reopen: 'Reopen',
         removeOccurrence: 'Remove',
@@ -346,10 +347,19 @@ export const en = {
         isIn: 'In',
         notes: 'Note',
         submit: 'Plan it',
+        doneTitle: 'Mark {{title}} as done',
+        doneDescription:
+            'For when you already did it without picking a date here. Nobody gets an email.',
+        doneDate: 'When did you do it?',
+        doneParticipants: 'Who joined',
+        doneParticipantsHelp: 'Anyone in the group. Whoever you pick counts as in.',
+        doneSubmit: 'Mark as done',
         problems: {
             PARTICIPANT_NOT_MEMBER:
                 'Someone picked is no longer in the group. Refresh and try again.',
             ALREADY_OPEN: 'This activity is already planned. Change that date instead.',
+            DONE_IN_FUTURE: 'Pick today or a day before: it has to have happened already.',
+            ALREADY_DONE: 'This activity is already done.',
         },
     },
     availability: {

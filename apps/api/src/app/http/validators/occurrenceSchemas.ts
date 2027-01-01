@@ -26,6 +26,8 @@ export const planOccurrenceSchema = z.object({
     notes: notes.optional(),
     /** Empty is allowed: an occurrence can be put on the agenda before anyone is picked. */
     participantIds: z.array(z.uuid()).max(ACTIVITY.PEOPLE_MAX),
+    /** `done` records one that already happened; the default plans it. */
+    status: z.enum([OccurrenceStatus.PLANNED, OccurrenceStatus.DONE]).optional(),
 });
 
 export const updateOccurrenceSchema = planOccurrenceSchema
