@@ -147,6 +147,21 @@ jobs:
                     fi
                   ENDSSH
 
+            # nginx looks a `proxy_pass http://<container>:3000` name up when it
+            # loads and otherwise only reloads every 6h. A recreated container
+            # can come back on another IP and the old one can go to another app:
+            # on 2027-01-01 every API request reached dynamic-alarm-api for hours.
+            # A reload makes nginx look the name up again. `nginx -t` first; a
+            # failed reload would keep the old config running anyway.
+            - name: Point the proxy at the new container
+              run: |
+                  ssh -o StrictHostKeyChecking=accept-new \
+                    ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'ENDSSH'
+                    set -e
+                    docker exec proxy nginx -t
+                    docker exec proxy nginx -s reload
+                  ENDSSH
+
             # Ofelia reads container labels when *it* starts, not when a
             # labelled container appears. A job that did not exist the last time
             # it started is never picked up, so the scheduler is restarted on
@@ -197,3 +212,21 @@ jobs:
                     docker compose exec -T api \
                       wget -qO- http://127.0.0.1:3000/api/v1/health
                   ENDSSH
+
+            # Through the public hostname too, so the proxy is checked as well:
+            # this API answers an anonymous /me with 401, and anything else (the
+            # 404 of another app behind a stale proxy address) fails the deploy.
+            - name: Verify through the proxy
+              env:
+                  API_URL: ${{ vars.API_URL }}
+              run: |
+                  for i in 1 2 3 4 5 6; do
+                    code=$(curl -s -o /dev/null -w '%{http_code}' "${API_URL%/}/api/v1/me")
+                    if [ "$code" = "401" ]; then
+                      echo "The proxy reaches the API."
+                      exit 0
+                    fi
+                    sleep 5
+                  done
+                  echo "::error::${API_URL%/}/api/v1/me answered ${code}, not 401: the proxy does not reach bzim-api."
+                  exit 1

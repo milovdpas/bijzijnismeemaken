@@ -212,6 +212,8 @@ The workflows are committed (first deploy done 2026-10-10), so **every push to `
 
 The API workflow runs the migrations inside the container after it is healthy, restarts the Ofelia scheduler so the cron labels register, and verifies the health endpoint reports the database as reachable.
 
+Both workflows also reload the proxy after the container is up (`docker exec proxy nginx -s reload`) and then verify through the public hostname: the API must answer an anonymous `/api/v1/me` with 401, the web app's manifest must name the app. nginx looks a `proxy_pass` container name up only when it loads (and reloads every 6 hours), so a recreated container on a new IP stays unreachable until then, and the old IP can go to another app. On 2027-01-01 that sent every API request to `dynamic-alarm-api`: the app hung on its start screen while every deploy reported healthy. By hand: `docker exec proxy nginx -t && docker exec proxy nginx -s reload`.
+
 3. **Then switch the proxy on.** Both containers exist now, so nginx can resolve them:
 
 ```bash
