@@ -346,13 +346,6 @@ export const nl: Dict = {
         isIn: 'Doet mee',
         notes: 'Notitie',
         submit: 'Plannen',
-        doneTitle: '{{title}} als gedaan markeren',
-        doneDescription:
-            'Voor als jullie het al gedaan hebben zonder hier een datum te prikken. Niemand krijgt een mail.',
-        doneDate: 'Wanneer hebben jullie het gedaan?',
-        doneParticipants: 'Wie deed mee',
-        doneParticipantsHelp: 'Iedereen uit de groep. Wie je kiest, doet mee.',
-        doneSubmit: 'Markeer als gedaan',
         problems: {
             PARTICIPANT_NOT_MEMBER:
                 'Iemand die je koos zit niet meer in de groep. Ververs en probeer opnieuw.',

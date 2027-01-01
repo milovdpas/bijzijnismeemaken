@@ -347,13 +347,6 @@ export const en = {
         isIn: 'In',
         notes: 'Note',
         submit: 'Plan it',
-        doneTitle: 'Mark {{title}} as done',
-        doneDescription:
-            'For when you already did it without picking a date here. Nobody gets an email.',
-        doneDate: 'When did you do it?',
-        doneParticipants: 'Who joined',
-        doneParticipantsHelp: 'Anyone in the group. Whoever you pick counts as in.',
-        doneSubmit: 'Mark as done',
         problems: {
             PARTICIPANT_NOT_MEMBER:
                 'Someone picked is no longer in the group. Refresh and try again.',

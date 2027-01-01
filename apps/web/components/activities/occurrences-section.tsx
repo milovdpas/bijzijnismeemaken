@@ -18,6 +18,7 @@ import {
     useUpdateOccurrence,
 } from '@/hooks/queries/use-activities';
 import { ApiError } from '@/lib/api/client';
+import { launchConfetti } from '@/lib/confetti';
 import { errorKey } from '@/lib/api/errors';
 import { awaitsConfirmation, describeOccurrence, todayIso } from '@/lib/occurrence-format';
 import { cn } from '@/lib/utils';
@@ -47,8 +48,9 @@ function planErrorKey(error: unknown): string {
  * Managers (creator, admins) plan new ones and re-date, finish, cancel or
  * remove existing ones; a planned one whose day has passed is flagged as
  * waiting for a verdict, because nothing closes it on its own. They can also
- * mark it done without a plan, for when it happened without a date picked
- * here: a one-off only while it has no planned or done occurrence yet.
+ * mark it done in one tap, for when it happened without a date picked here:
+ * dated today, with the people who are in, and nobody told. A one-off only
+ * while it has no planned or done occurrence yet.
  */
 export function OccurrencesSection({
     groupId,
@@ -64,7 +66,6 @@ export function OccurrencesSection({
     const update = useUpdateOccurrence(groupId, activity.id);
     const remove = useDeleteOccurrence(groupId, activity.id);
     const [planning, setPlanning] = useState(false);
-    const [recording, setRecording] = useState(false);
     const [editing, setEditing] = useState<OccurrenceDto | null>(null);
     const [removing, setRemoving] = useState<OccurrenceDto | null>(null);
     const today = todayIso();
@@ -80,8 +81,16 @@ export function OccurrencesSection({
 
     const submitPlan = (input: OccurrenceInput) =>
         plan.mutate(input, { onSuccess: () => setPlanning(false) });
-    const submitRecord = (input: OccurrenceInput) =>
-        plan.mutate(input, { onSuccess: () => setRecording(false) });
+    // Done is worth a party: confetti once the server has it, as for a new number one.
+    const markDone = () =>
+        plan.mutate(
+            {
+                date: today,
+                participantIds: activity.interests.map((user) => user.id),
+                status: OccurrenceStatus.DONE,
+            },
+            { onSuccess: () => launchConfetti() },
+        );
     const canRecord =
         activity.isRecurring ||
         !activity.occurrences.some(
@@ -97,7 +106,14 @@ export function OccurrencesSection({
         );
     };
     const setStatus = (occurrence: OccurrenceDto, status: OccurrenceStatus) =>
-        update.mutate({ occurrenceId: occurrence.id, patch: { status } });
+        update.mutate(
+            { occurrenceId: occurrence.id, patch: { status } },
+            {
+                onSuccess: () => {
+                    if (status === OccurrenceStatus.DONE) launchConfetti();
+                },
+            },
+        );
 
     return (
         <section className="space-y-3 rounded-2xl border bg-card p-4">
@@ -106,7 +122,12 @@ export function OccurrencesSection({
                 {canManage && (
                     <div className="flex flex-wrap gap-2">
                         {canRecord && (
-                            <Button size="sm" variant="outline" onClick={() => setRecording(true)}>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={plan.isPending}
+                                onClick={markDone}
+                            >
                                 <Check />
                                 {t('activityDetail.recordDone')}
                             </Button>
@@ -236,6 +257,9 @@ export function OccurrencesSection({
             {update.isError && (
                 <FormMessage tone="error">{t(planErrorKey(update.error))}</FormMessage>
             )}
+            {!planning && plan.isError && (
+                <FormMessage tone="error">{t(planErrorKey(plan.error))}</FormMessage>
+            )}
 
             {planning && (
                 <PlanOccurrenceDialog
@@ -252,24 +276,6 @@ export function OccurrencesSection({
                     pending={plan.isPending}
                     error={plan.isError ? t(planErrorKey(plan.error)) : null}
                     onSubmit={submitPlan}
-                />
-            )}
-            {recording && (
-                <PlanOccurrenceDialog
-                    groupId={groupId}
-                    activity={activity}
-                    existing={null}
-                    mode="done"
-                    open
-                    onOpenChange={(open) => {
-                        if (!open) {
-                            setRecording(false);
-                            plan.reset();
-                        }
-                    }}
-                    pending={plan.isPending}
-                    error={plan.isError ? t(planErrorKey(plan.error)) : null}
-                    onSubmit={submitRecord}
                 />
             )}
             {editing !== null && (
